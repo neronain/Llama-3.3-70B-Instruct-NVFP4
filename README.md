@@ -1,4 +1,4 @@
-Deploying Llama-3.3-70B-Instruct-NVFP4 on NVIDIA DGX Spark (128GB)
+# Deploying Llama-3.3-70B-Instruct-NVFP4 on NVIDIA DGX Spark (128GB)
 
 คู่มือฉบับนี้จัดทำขึ้นเพื่อเป็นแนวทางการติดตั้งและ Deploy โมเดล **Llama-3.3-70B-Instruct-NVFP4** บนฮาร์ดแวร์ **NVIDIA DGX Spark (128GB)** อย่างถูกต้องและมีประสิทธิภาพสูงที่สุด โดยใช้ **vLLM** เป็น Inference Engine
 
@@ -41,9 +41,9 @@ newgrp docker
 
 ```bash
 # 1. นำเข้า GPG Key ของ NVIDIA
-curl -fsSL [https://nvidia.github.io/libnvidia-container/gpgkey](https://nvidia.github.io/libnvidia-container/gpgkey) | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg \\
-  && curl -s -L [https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list](https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list) | \\
-    sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \\
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg \
+  && curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | \
+    sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
     sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
 
 # 2. อัปเดตแพ็กเกจและติดตั้ง
@@ -84,7 +84,8 @@ services:
       # เก็บโมเดลไว้ในเครื่องโฮสต์เพื่อไม่ต้องดาวน์โหลดใหม่เมื่อรีสตาร์ท
       - ./hf_cache:/root/.cache/huggingface
     environment:
-      - HUGGING_FACE_HUB_TOKEN=$${HF_TOKEN:-}
+      # docker-compose แทนค่าจาก host env ตอน compose — ใช้ $ ตัวเดียว ($$ = literal จะได้ string เปล่า)
+      - HUGGING_FACE_HUB_TOKEN=${HF_TOKEN:-}
     command: >
       --model nvidia/Llama-3.3-70B-Instruct-NVFP4
       --quantization modelopt
@@ -121,8 +122,8 @@ docker logs -f llama33-nvfp4-server
 เมื่อเซิร์ฟเวอร์รันสมบูรณ์แล้ว ตัว vLLM จะเปิดบริการในรูปแบบ **OpenAI-compatible API** ที่พอร์ต `8000` สามารถทดสอบการเรียกใช้งานผ่าน `curl` ได้ดังนี้:
 
 ```bash
-curl http://localhost:8000/v1/chat/completions \\
-  -H "Content-Type: application/json" \\
+curl http://localhost:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
   -d '{
     "model": "nvidia/Llama-3.3-70B-Instruct-NVFP4",
     "messages": [
